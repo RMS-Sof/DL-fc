@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Deep Learning Flashcards</title>
+    <style>
+        :root {
+            --primary-bg: #0f111a; /* Deepest Indigo */
+            --card-bg: #1a1e2e;    /* Elevated Neural Dark */
+            --text-color: #d1d5db; /* Soft Gray */
+            --accent-color: #ff2a6d; /* Vibrant Neural Crimson */
+            --accent-hover: #ff4d85;
+            --tag-bg: #2d1b2e;
+            --tag-text: #ff719a;
+            --border-color: #3b2c45;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            color: var(--text-color);
+            margin-bottom: 5px;
+            text-align: center;
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        h1 span {
+            color: var(--accent-color);
+        }
+
+        .counter {
+            font-size: 1.05rem;
+            margin-bottom: 30px;
+            color: #9ca3af;
+            font-weight: 600;
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 5px;
+        }
+
+        /* Flashcard Container and 3D Flip Mechanics */
+        .flashcard-container {
+            width: 100%;
+            max-width: 680px;
+            height: 400px;
+            perspective: 1200px;
+            margin-bottom: 30px;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); /* Springy flip */
+            transform-style: preserve-3d;
+            cursor: pointer;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            border-radius: 12px;
+        }
+
+        .flashcard.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            box-sizing: border-box;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .card-front {
+            background: linear-gradient(145deg, #1a1e2e, #141724);
+        }
+
+        .card-front #term {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 0 15px rgba(255, 42, 109, 0.3);
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            font-size: 1.15rem;
+            line-height: 1.65;
+            overflow-y: auto;
+            text-align: justify;
+            background: linear-gradient(145deg, #141724, #1a1e2e);
+            border-top: 4px solid var(--accent-color);
+        }
+
+        .tag {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: var(--tag-bg);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--tag-text);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            border: 1px solid var(--accent-color);
+        }
+
+        /* Navigation Controls */
+        .controls {
+            display: flex;
+            gap: 20px;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            border-radius: 25px;
+            background-color: var(--accent-color);
+            color: #ffffff;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(255, 42, 109, 0.4);
+        }
+
+        button:hover:not(:disabled) {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 42, 109, 0.6);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        button:disabled {
+            background-color: #3b2c45;
+            color: #6b7280;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .hint {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #6b7280;
+            font-style: italic;
+        }
+
+        /* Scrollbar */
+        .card-back::-webkit-scrollbar {
+            width: 6px;
+        }
+        .card-back::-webkit-scrollbar-track {
+            background: var(--card-bg);
+            border-radius: 4px;
+        }
+        .card-back::-webkit-scrollbar-thumb {
+            background: var(--accent-color);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Deep <span>Learning</span> Architectures</h1>
+    <div class="counter" id="counter">Epoch 1 / 30</div>
+
+    <div class="flashcard-container" onclick="flipCard()">
+        <div class="flashcard" id="flashcard">
+            <div class="card-face card-front">
+                <span class="tag" id="tag-front">Category</span>
+                <div id="term">Term</div>
+            </div>
+            <div class="card-face card-back">
+                <span class="tag" id="tag-back">Definition</span>
+                <div id="definition">Definition goes here.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="prevBtn" onclick="prevCard()">&#8592; Backprop</button>
+        <button id="nextBtn" onclick="nextCard()">Forward &#8594;</button>
+    </div>
+    <div class="hint">Click to compute hidden state (flip card).</div>
+
+    <script>
+        // The 30 Deep Learning Concepts Dataset
+        const deck = [
+            { term: "Activation Functions (ReLU, GELU)", definition: "Non-linear transformations applied to node outputs. ReLU [f(x) = max(0, x)] mitigates vanishing gradients. GELU provides a probabilistic, smooth nonlinearity highly favored in modern Transformers.", category: "Optimization" },
+            { term: "Backpropagation Through Time (BPTT)", definition: "The application of backpropagation to recurrent networks. It unrolls the network through discrete time steps to compute gradients, though it is highly susceptible to vanishing/exploding gradients.", category: "Optimization" },
+            { term: "Adaptive Optimizers (Adam)", definition: "Stochastic optimization algorithms that compute individual adaptive learning rates for different parameters from estimates of the first (momentum) and second (variance) moments of the gradients.", category: "Optimization" },
+            { term: "Batch vs. Layer Normalization", definition: "Batch Norm normalizes across the batch dimension to stabilize training. Layer Norm normalizes across the feature dimension, making it independent of sequence length and vital for Transformers.", category: "Optimization" },
+            { term: "Focal Loss", definition: "An objective function that dynamically scales standard cross-entropy based on prediction confidence, heavily penalizing the model for misclassifying hard, minority examples.", category: "Optimization" },
+            { term: "Weight Initialization (He/Xavier)", definition: "Mathematical strategies for initializing weights to prevent activation variance from vanishing/exploding. He initialization is mathematically optimized specifically for ReLU-based networks.", category: "Optimization" },
+            { term: "Regularization (Weight Decay/Dropout)", definition: "Weight decay applies an L2 norm penalty to parameters. Dropout stochastically zeros out random node activations during training to force redundancy and prevent complex co-adaptations.", category: "Optimization" },
+            { term: "Depthwise Separable Convolutions", definition: "A spatial optimization splitting standard convolution into a depthwise spatial convolution and a 1x1 pointwise convolution, drastically reducing computational cost and parameters.", category: "CNN Architectures" },
+            { term: "Dilated (Atrous) Convolutions", definition: "Convolutions that inject zero-spaces between kernel elements, exponentially expanding the receptive field without losing spatial resolution or increasing parameter count.", category: "CNN Architectures" },
+            { term: "Residual Connections (ResNets)", definition: "Architectural skip connections that bypass non-linear layers via addition [H(x) = F(x) + x], enabling the training of ultra-deep networks by providing a direct path for gradient flow.", category: "CNN Architectures" },
+            { term: "Inception Modules", definition: "Architectural blocks that compute multiple convolutions of varying kernel sizes (1x1, 3x3, 5x5) and pooling operations in parallel, concatenating outputs to capture multi-scale spatial features.", category: "CNN Architectures" },
+            { term: "Object Detection (YOLO vs. Faster R-CNN)", definition: "YOLO frames detection as a single-stage regression problem for extreme speed. Faster R-CNN utilizes a two-stage Region Proposal Network (RPN) for superior localization accuracy.", category: "Vision Models" },
+            { term: "Semantic Segmentation (U-Net)", definition: "A fully convolutional network featuring a contracting path to capture context and a symmetric expanding path with skip connections to enable precise, pixel-level localization.", category: "Vision Models" },
+            { term: "Long Short-Term Memory (LSTM)", definition: "An RNN architecture utilizing a complex gating mechanism (Input, Forget, Output gates) to carefully regulate the flow of information and explicitly address the vanishing gradient problem.", category: "Sequence Models" },
+            { term: "Sequence-to-Sequence (Seq2Seq)", definition: "An encoder-decoder architecture designed to map an input sequence of arbitrary length to an output sequence of arbitrary length, traditionally relying on dynamic context vectors.", category: "Sequence Models" },
+            { term: "Self-Attention Mechanism", definition: "A routing mechanism computing a sequence representation by relating different positions, utilizing Query, Key, and Value matrices to calculate probabilistic dot-product attention scores.", category: "Attention" },
+            { term: "Transformer Architecture", definition: "A sequence transduction model dispensing with recurrence entirely, relying entirely on multi-head self-attention and feed-forward networks for extreme parallelizability.", category: "Attention" },
+            { term: "Positional Encoding", definition: "Sinusoidal or learned vectors added to the input embeddings of non-recurrent models (Transformers) to inject explicit mathematical representations of absolute or relative token positions.", category: "Attention" },
+            { term: "Generative Adversarial Networks (GAN)", definition: "A minimax game where a Generator network learns to synthesize realistic data distributions while competing against a Discriminator network trained to distinguish real data from generated fakes.", category: "Generative Models" },
+            { term: "Variational Autoencoders (VAE)", definition: "Probabilistic generative models that learn a continuous latent space representation, utilizing a 'reparameterization trick' to allow backpropagation through stochastic sampling nodes.", category: "Generative Models" },
+            { term: "Diffusion Models", definition: "State-of-the-art generative models that learn to systematically reverse a Markovian forward process that incrementally adds Gaussian noise to data samples.", category: "Generative Models" },
+            { term: "Normalizing Flows", definition: "Generative models constructed from a sequence of fully invertible transformations, allowing for the exact computation of the probability density function.", category: "Generative Models" },
+            { term: "Contrastive Learning (InfoNCE)", definition: "A self-supervised paradigm where a model learns representations by maximizing the similarity between differently augmented views of the same data point, while minimizing similarity to others.", category: "Representation Learning" },
+            { term: "Transfer Learning & Fine-Tuning", definition: "Leveraging broad representations learned on a massive source dataset and adapting them to a specific target task with limited data, radically reducing requisite training compute.", category: "Scaling & Deployment" },
+            { term: "Few-Shot / Zero-Shot Learning", definition: "The ability of a model to generalize to novel tasks or classes during inference using only a prompt or a very small number of examples, without any gradient updates.", category: "Scaling & Deployment" },
+            { term: "Data vs. Tensor Parallelism", definition: "Data Parallelism replicates the model and splits the batch across GPUs. Tensor Parallelism splits the actual matrix multiplications of a single model layer across multiple GPUs.", category: "Scaling & Deployment" },
+            { term: "Mixture of Experts (MoE)", definition: "A sparse routing architecture where a gating network directs input tokens to only a specific subset of 'expert' feed-forward layers, decoupling total parameter count from inference compute.", category: "Scaling & Deployment" },
+            { term: "Quantization-Aware Training (QAT)", definition: "Simulating low-precision arithmetic (e.g., INT8) during the forward pass of training so the network mathematically adapts its weights to quantization errors before final deployment.", category: "Scaling & Deployment" },
+            { term: "Neural Architecture Search (NAS)", definition: "The algorithmic automation of designing artificial neural networks, typically utilizing reinforcement learning or evolutionary algorithms to explore a defined topological search space.", category: "Scaling & Deployment" },
+            { term: "Catastrophic Forgetting", definition: "The critical flaw in standard backpropagation where learning a new task abruptly erases the weights optimized for previous tasks, necessitating techniques like Continual Learning.", category: "Training Dynamics" }
+        ];
+
+        let currentIndex = 0;
+        const flashcardElement = document.getElementById('flashcard');
+        const termElement = document.getElementById('term');
+        const defElement = document.getElementById('definition');
+        const tagFrontElement = document.getElementById('tag-front');
+        const counterElement = document.getElementById('counter');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        function loadCard(index) {
+            if (flashcardElement.classList.contains('is-flipped')) {
+                flashcardElement.classList.remove('is-flipped');
+                setTimeout(() => updateCardContent(index), 300);
+            } else {
+                updateCardContent(index);
+            }
+        }
+
+        function updateCardContent(index) {
+            const card = deck[index];
+            termElement.textContent = card.term;
+            defElement.textContent = card.definition;
+            tagFrontElement.textContent = card.category;
+            
+            // DL Themed Counter
+            counterElement.textContent = `Epoch ${index + 1} / ${deck.length}`;
+            
+            prevBtn.disabled = index === 0;
+            nextBtn.disabled = index === deck.length - 1;
+        }
+
+        function flipCard() {
+            flashcardElement.classList.toggle('is-flipped');
+        }
+
+        function nextCard() {
+            if (currentIndex < deck.length - 1) {
+                currentIndex++;
+                loadCard(currentIndex);
+            }
+        }
+
+        function prevCard() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                loadCard(currentIndex);
+            }
+        }
+
+        // Initialize first card
+        loadCard(currentIndex);
+    </script>
+</body>
+</html>
